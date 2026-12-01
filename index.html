@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071b17">
+  <meta name="description" content="Scout Calcio V1: rilevazione live di eventi, timeline e KPI.">
+  <title>Scout Calcio V1</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="match-header">
+      <div class="brand">
+        <span class="brand-mark">SC</span>
+        <div><strong>Scout Calcio</strong><small>live match desk</small></div>
+      </div>
+      <div class="scoreboard" aria-label="Punteggio partita">
+        <div><span id="homeName">Nostra squadra</span><strong id="homeScore">0</strong></div>
+        <span class="score-divider">—</span>
+        <div><strong id="awayScore">0</strong><span id="awayName">Avversari</span></div>
+      </div>
+      <div class="clock-box">
+        <span id="halfBadge">1T</span>
+        <strong id="clock">00:00</strong>
+        <button id="timerToggle" class="icon-button" aria-label="Avvia cronometro">▶</button>
+      </div>
+    </header>
+
+    <nav class="top-actions" aria-label="Azioni partita">
+      <button id="undoButton" class="danger-button">↩ Annulla ultimo</button>
+      <button id="opponentGoalButton" class="muted-button">+ Gol avversario</button>
+      <button id="substitutionButton" class="muted-button">⇄ Sostituzione</button>
+      <button id="halfButton" class="muted-button">Passa al 2T</button>
+      <button id="settingsButton" class="muted-button">⚙ Partita</button>
+    </nav>
+
+    <main>
+      <section id="liveView" class="view active">
+        <div class="live-grid">
+          <section class="panel player-panel">
+            <div class="section-heading">
+              <div><p class="eyebrow">1 · Chi</p><h1>Seleziona giocatore</h1></div>
+              <span id="onFieldCount" class="pill">11 in campo</span>
+            </div>
+            <div id="playerGrid" class="player-grid" role="list"></div>
+          </section>
+
+          <section class="panel event-panel">
+            <div class="section-heading">
+              <div><p class="eyebrow">2 · Cosa</p><h2 id="eventPrompt">Scegli prima un giocatore</h2></div>
+              <span id="selectedPlayerChip" class="selected-chip">Nessuno</span>
+            </div>
+
+            <div class="event-family">
+              <span>Possesso e difesa</span>
+              <div class="event-grid three">
+                <button class="event-button positive" data-type="recovery"><b>↺</b>Recupero</button>
+                <button class="event-button positive" data-type="interception"><b>◇</b>Intercetto</button>
+                <button class="event-button negative" data-type="loss"><b>×</b>Palla persa</button>
+              </div>
+            </div>
+
+            <div class="event-family">
+              <span>Duelli e avanzamento</span>
+              <div class="event-grid four">
+                <button class="event-button positive" data-type="duel" data-outcome="won"><b>⚔</b>Duello +</button>
+                <button class="event-button negative" data-type="duel" data-outcome="lost"><b>⚔</b>Duello −</button>
+                <button class="event-button positive" data-type="dribble" data-outcome="success"><b>↗</b>Dribbling +</button>
+                <button class="event-button negative" data-type="dribble" data-outcome="fail"><b>↘</b>Dribbling −</button>
+              </div>
+            </div>
+
+            <div class="event-family">
+              <span>Creazione e finalizzazione</span>
+              <div class="event-grid four">
+                <button class="event-button accent" data-type="key_pass"><b>◆</b>Passaggio chiave</button>
+                <button class="event-button positive" data-type="cross" data-outcome="success"><b>↗</b>Cross +</button>
+                <button class="event-button negative" data-type="cross" data-outcome="fail"><b>↘</b>Cross −</button>
+                <button class="event-button shot" data-special="shot"><b>◎</b>Tiro</button>
+              </div>
+            </div>
+
+            <div class="event-family">
+              <span>Disciplina e portiere</span>
+              <div class="event-grid four">
+                <button class="event-button neutral" data-type="foul" data-outcome="committed"><b>!</b>Fallo fatto</button>
+                <button class="event-button neutral" data-type="foul" data-outcome="suffered"><b>!</b>Fallo subito</button>
+                <button class="event-button warning" data-type="card" data-outcome="yellow"><b>▮</b>Giallo</button>
+                <button class="event-button keeper" data-type="save" data-outcome="held"><b>◉</b>Parata</button>
+              </div>
+            </div>
+          </section>
+
+          <aside class="panel recent-panel">
+            <div class="section-heading compact"><div><p class="eyebrow">Live</p><h2>Ultimi eventi</h2></div><span id="eventCount" class="pill">0</span></div>
+            <div id="recentEvents" class="recent-events empty-state">Nessun evento registrato.</div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="statsView" class="view">
+        <div class="stats-toolbar">
+          <div><p class="eyebrow">Analisi</p><h1>KPI partita</h1></div>
+          <select id="statsPlayerFilter" aria-label="Filtra per giocatore"><option value="all">Tutta la squadra</option></select>
+        </div>
+        <div id="teamKpis" class="kpi-grid"></div>
+        <section class="panel table-panel">
+          <div class="section-heading compact"><div><p class="eyebrow">Confronto</p><h2>Giocatori</h2></div></div>
+          <div class="table-scroll"><table><thead><tr><th>Giocatore</th><th>Min</th><th>Rec</th><th>Int</th><th>Perse</th><th>Saldo</th><th>Duelli</th><th>Tiri</th><th>In porta</th><th>Gol</th><th>Key pass</th><th>Assist</th></tr></thead><tbody id="statsTableBody"></tbody></table></div>
+        </section>
+      </section>
+
+      <section id="timelineView" class="view">
+        <div class="stats-toolbar"><div><p class="eyebrow">Cronologia</p><h1>Timeline partita</h1></div><button id="clearFilters" class="muted-button">Mostra tutto</button></div>
+        <div class="timeline-layout">
+          <aside class="panel timeline-filters"><strong>Filtra evento</strong><div id="timelineFilterButtons" class="filter-buttons"></div></aside>
+          <section id="fullTimeline" class="panel full-timeline empty-state">Nessun evento registrato.</section>
+        </div>
+      </section>
+
+      <section id="exportView" class="view">
+        <div class="stats-toolbar"><div><p class="eyebrow">Dati</p><h1>Esporta e gestisci</h1></div></div>
+        <div class="export-grid">
+          <section class="panel export-card"><span class="export-icon">{ }</span><h2>Backup JSON</h2><p>Salva partita, rosa, cronometro ed eventi. Può essere reimportato per continuare.</p><button id="exportJson" class="primary-button">Scarica JSON</button><label class="file-label">Importa JSON<input id="importJson" type="file" accept="application/json"></label></section>
+          <section class="panel export-card"><span class="export-icon">CSV</span><h2>Analisi tabellare</h2><p>Esporta ogni evento con minuto, esito, zona, punteggio e catena azione.</p><button id="exportCsv" class="primary-button">Scarica CSV</button></section>
+          <section class="panel export-card danger-zone"><span class="export-icon">↻</span><h2>Nuova partita</h2><p>Azzera eventi e punteggio. Prima conviene effettuare un backup.</p><button id="newMatch" class="danger-button">Azzera partita</button></section>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navigazione principale">
+      <button class="nav-item active" data-view="liveView"><span>●</span>Live</button>
+      <button class="nav-item" data-view="statsView"><span>▥</span>KPI</button>
+      <button class="nav-item" data-view="timelineView"><span>≡</span>Timeline</button>
+      <button class="nav-item" data-view="exportView"><span>⇩</span>Dati</button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="zoneSheet" class="sheet-backdrop" hidden>
+    <section class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="zoneTitle">
+      <div class="sheet-handle"></div><p class="eyebrow">Dettaglio facoltativo</p><h2 id="zoneTitle">In quale zona?</h2>
+      <div class="pitch-zones">
+        <button data-zone="defense"><b>Difesa</b><span>perdita pericolosa</span></button>
+        <button data-zone="midfield"><b>Centro</b><span>zona centrale</span></button>
+        <button data-zone="attack"><b>Attacco</b><span>recupero alto</span></button>
+      </div>
+      <button class="sheet-skip" data-zone="">Salta zona</button>
+    </section>
+  </div>
+
+  <div id="shotSheet" class="sheet-backdrop" hidden>
+    <section class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="shotTitle">
+      <div class="sheet-handle"></div><p class="eyebrow">Esito tiro</p><h2 id="shotTitle">Com’è finita?</h2>
+      <div class="shot-outcomes">
+        <button data-shot="goal" class="goal-choice">⚽<b>Gol</b></button>
+        <button data-shot="saved">◉<b>Parato</b></button>
+        <button data-shot="off_target">↗<b>Fuori</b></button>
+        <button data-shot="woodwork">▯<b>Legno</b></button>
+        <button data-shot="blocked">◆<b>Respinto</b></button>
+      </div>
+      <button class="sheet-cancel">Annulla</button>
+    </section>
+  </div>
+
+  <div id="subSheet" class="sheet-backdrop" hidden>
+    <section class="bottom-sheet wide" role="dialog" aria-modal="true" aria-labelledby="subTitle">
+      <div class="sheet-handle"></div><p class="eyebrow">Cambio</p><h2 id="subTitle">Chi esce e chi entra?</h2>
+      <div class="sub-columns"><div><strong>Esce</strong><div id="subOutList" class="sub-list"></div></div><div><strong>Entra</strong><div id="subInList" class="sub-list"></div></div></div>
+      <button id="confirmSub" class="primary-button" disabled>Registra sostituzione</button><button class="sheet-cancel">Annulla</button>
+    </section>
+  </div>
+
+  <div id="setupSheet" class="sheet-backdrop" hidden>
+    <section class="bottom-sheet wide setup-sheet" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+      <div class="sheet-handle"></div><p class="eyebrow">Configurazione</p><h2 id="setupTitle">Partita e rosa</h2>
+      <div class="team-fields"><label>Squadra<input id="homeNameInput" maxlength="28"></label><label>Avversari<input id="awayNameInput" maxlength="28"></label></div>
+      <p class="form-help">Modifica numero e nome. I primi 11 sono impostati in campo.</p>
+      <div id="rosterEditor" class="roster-editor"></div>
+      <button id="saveSetup" class="primary-button">Salva configurazione</button><button class="sheet-cancel">Chiudi</button>
+    </section>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

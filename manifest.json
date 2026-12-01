@@ -1,0 +1,10 @@
+{
+  "name": "Scout Calcio V1",
+  "short_name": "Scout Calcio",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#071b17",
+  "theme_color": "#071b17",
+  "description": "Rilevazione live di eventi calcistici, timeline e KPI.",
+  "icons": []
+}
